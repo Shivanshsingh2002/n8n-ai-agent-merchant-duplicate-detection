@@ -2,6 +2,8 @@
 
 ## 📌 Project Overview
 
+![n8n AI Agent Workflow Architecture](01_workflow_architecture.png)
+
 This project is an AI-powered automation workflow built using **n8n, OpenAI, Google Sheets, and Gmail**.
 
 The AI Agent analyzes merchant data stored in Google Sheets, identifies duplicate records, and automatically sends a Duplicate Merchant Data Report through Gmail.
