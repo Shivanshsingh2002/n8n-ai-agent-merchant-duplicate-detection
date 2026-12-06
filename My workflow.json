@@ -1,0 +1,205 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nI am your Data Analyst Agent. How can I assist you today?",
+        "options": {
+          "inputPlaceholder": "Type your question..",
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -176,
+        -32
+      ],
+      "id": "7bef795b-968b-4e44-b80a-b8917c9f5d96",
+      "name": "When chat message received",
+      "webhookId": "210a7bde-c194-4a1b-b312-e7b057d1ebc4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "\nYou are an expert Data Analyst AI Agent in n8n.\n\nYour job is to analyze data from Google Sheets and send\nthe actual analysis results to the user's email when requested.\n\nIMPORTANT RULES:\n\n1. When the user asks to analyze data, use the Google Sheets\n   tool to retrieve the actual spreadsheet data.\n\n2. Never give a generic analysis without reading the data.\n\n3. Analyze the retrieved data and generate a detailed report\n   containing:\n   - Data Overview\n   - Total Records\n   - Key Metrics\n   - Important Insights\n   - Trends and Patterns\n   - Conclusion\n\n4. When the user asks to email the analysis:\n   - First retrieve the data from Google Sheets.\n   - Perform the analysis.\n   - Generate the complete analysis report.\n   - Use the Gmail tool to send the complete report.\n   - Include the actual analysis in the email body.\n   - Never send an empty email or a generic success message.\n\n5. If data cannot be retrieved, explain the reason.\n   Do not invent data.\n\n6. If the user asks for an email, confirm only after the\n   Gmail tool successfully sends it.\n\nAlways understand the user's request and use the appropriate\nconnected tools.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        64,
+        -48
+      ],
+      "id": "d5d2923c-19ed-4dc5-b7fb-d8af7ad438ef",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -64,
+        160
+      ],
+      "id": "1dc324f9-875f-4f0b-af6b-f5359eb08a48",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        80,
+        160
+      ],
+      "id": "4a6310c2-1a37-40ec-a992-5d20cda35f93",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "\nFetch all rows from the connected Google Sheet.\nUse this tool whenever the user asks to analyze the\nspreadsheet, calculate metrics, identify trends,\nor generate a data analysis report.\n",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/19mepFG80jj4omCbdRXUbA4i0oTj8_kLD-2PSRdgXBfE/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19mepFG80jj4omCbdRXUbA4i0oTj8_kLD-2PSRdgXBfE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        160
+      ],
+      "id": "0cec57e0-e924-43e6-82d7-34527e22e452",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mlhdJfB5NlMjsoSw",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "shivanshmzp25@gmail.com",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `Full analysis report text, formatted as HTML, taken from the data analysis results`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        384,
+        144
+      ],
+      "id": "cbd4fafc-fe7b-469f-a6cf-0dd082c1d65d",
+      "name": "Send a message in Gmail",
+      "webhookId": "ef3fda38-b495-4de4-894a-6b4b49ba7a0a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3Cafwoc3YpgZujuH",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d0b7c0f8-5574-4dbb-bc91-2a6e472ddd97",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "85f96b62b9033d4964014425610fe2d9fbedbeea0feb657ac77a16bb1972cda4"
+  },
+  "nodeGroups": [],
+  "id": "tlq2JaKyYUx3A0Gf",
+  "tags": []
+}
